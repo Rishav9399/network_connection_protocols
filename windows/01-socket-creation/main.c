@@ -1,4 +1,5 @@
 #include<stdio.h>
+#include<string>
 #include<winsock2.h>
 #include<ws2tcpip.h>
 
@@ -34,6 +35,33 @@ int main() {
 
     printf("Socket created succesfully.\n");
     printf("Socket handle; %llu\n", (unsigned long long)server_fd);
+
+    // Initialize the server address structure.
+    struct sockaddr_in server_address = {0};
+
+    // Specipy IPv4
+    server_address.sin_family = AF_INET;
+    // Specify port 8080
+    server_address.sin_port = htons(8080);
+
+    // inet_pton() = Internet Presentation to Network.
+    // Convert IPv4 string into binary representation
+    int ip_result = inet_pton(
+        AF_INET,
+        "127.0.0.1",
+        &server_address.sin_addr
+    );
+
+    printf("Server address configured successfully.\n");
+
+    if (ip_result != 1) {
+        printf("IP address conversion failed.\n");
+
+        closesocket(server_fd);
+        WSACleanup();
+
+        return 1;
+    }
 
     // 3. Close socket
     if (closesocket(server_fd) == SOCKET_ERROR) {
