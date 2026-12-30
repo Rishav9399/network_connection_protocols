@@ -79,7 +79,21 @@ int main() {
         return 1;
     }
 
-    printf("Socket suyccessfully bount to 127.0.0.1:8080\n");
+    printf("Socket successfully bount to 127.0.0.1:8080\n");
+
+    // listening implementation
+    int listen_result = listen(server_fd, SOMAXCONN);
+
+    if (listen_result == SOCKET_ERROR) {
+        printf("Listen failed: %d\n", WSAGetLastError());
+
+        closesocket(server_fd);
+        WSACleanup();
+
+        return 1;
+    }
+
+    printf("Server is listening on 127.0.0.1:8080\n");
 
     // 3. Close socket
     if (closesocket(server_fd) == SOCKET_ERROR) {
