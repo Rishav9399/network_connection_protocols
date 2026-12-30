@@ -1,5 +1,5 @@
 #include<stdio.h>
-#include<string>
+#include<string.h>
 #include<winsock2.h>
 #include<ws2tcpip.h>
 
@@ -62,6 +62,24 @@ int main() {
 
         return 1;
     }
+
+    // BIND
+    int bind_result = bind(
+        server_fd,
+        (struct sockaddr *)&server_address,
+        sizeof(server_address)
+    );
+
+    if (bind_result == SOCKET_ERROR) {
+        printf("Bind failed: %d\n", WSAGetLastError());
+
+        closesocket(server_fd);
+        WSACleanup();
+
+        return 1;
+    }
+
+    printf("Socket suyccessfully bount to 127.0.0.1:8080\n");
 
     // 3. Close socket
     if (closesocket(server_fd) == SOCKET_ERROR) {
