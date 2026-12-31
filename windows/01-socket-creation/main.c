@@ -111,6 +111,35 @@ int main() {
 
     printf("Client connected successfully.");
 
+    // Implement the recv() for the server to receive message from the client.
+    char buffer[13] = {0};
+
+    int total_received = 0;
+
+    while (total_received < 12) {
+        int bytes_received = recv(
+            client_fd,
+            buffer + total_received,
+            12 - total_received,
+            0
+        );
+
+        if (bytes_received <= 0) {
+            printf("Conection closed or recived failed.\n");
+            break;
+        }
+
+        total_received += bytes_received;
+    }
+
+    if (total_received == 12) {
+        buffer[12] = '\0';
+
+        printf("\nReceived from Master: %s\n", buffer);
+    }
+
+    recv(client_fd, buffer, 100, 0);
+
     // 3. Close socket
     if (closesocket(client_fd) == SOCKET_ERROR) {
         printf("Client socket close failed: %d\n", WSAGetLastError());
