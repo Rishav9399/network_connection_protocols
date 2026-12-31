@@ -52,8 +52,6 @@ int main() {
         &server_address.sin_addr
     );
 
-    printf("Server address configured successfully.\n");
-
     if (ip_result != 1) {
         printf("IP address conversion failed.\n");
 
@@ -62,6 +60,8 @@ int main() {
 
         return 1;
     }
+
+    printf("Server address configured successfully.\n");
 
     // BIND
     int bind_result = bind(
@@ -95,7 +95,31 @@ int main() {
 
     printf("Server is listening on 127.0.0.1:8080\n");
 
+    // Accept an incoming client connection.
+    printf("Waiting for a client connection...\n");
+
+    SOCKET client_fd = accept(server_fd, NULL, NULL);
+
+    if (client_fd == INVALID_SOCKET) {
+        printf("Accept Failed: %d\n", WSAGetLastError());
+
+        closesocket(server_fd);
+        WSACleanup();
+
+        return 1;
+    }
+
+    printf("Client connected successfully.");
+
     // 3. Close socket
+    if (closesocket(client_fd) == SOCKET_ERROR) {
+        printf("Client socket close failed: %d\n", WSAGetLastError());
+
+        WSACleanup();
+
+        return 1;
+    }
+
     if (closesocket(server_fd) == SOCKET_ERROR) {
         printf("Socket close failed: %d\n", WSAGetLastError());
 
@@ -103,7 +127,7 @@ int main() {
         return 1;
     }
     
-    printf("Socket Closed successfully.\n");
+    printf(" Both Sockets Closed successfully.\n");
 
     // 4. Cleanup Winsock
     WSACleanup();
